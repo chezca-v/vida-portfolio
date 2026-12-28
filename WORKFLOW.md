@@ -16,7 +16,7 @@ Round 1 was better than I expected: labels linked by `htmlFor`, `aria-invalid`, 
 
 ## Review Effort & End-to-End Time
 - **Vague:** 14 files and 912 inserted lines (lockfile excluded), including five generated shadcn primitives. End-to-end: 32 minutes, as timed by the repository owner.
-- **Spec:** six files changed plus tests. End-to-end: [ENTER ACTUAL MINUTES].
+- **Spec:** six files changed plus tests. End-to-end: 5 minutes, as timed by the repository owner.
 - **Caveat:** Round 1 ran in a fresh session that still loaded `CLAUDE.md`. Round 2 ran inside a long session, so the timings are not a clean comparison.
 
 ## AI Mistake Caught
