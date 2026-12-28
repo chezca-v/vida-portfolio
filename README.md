@@ -1,214 +1,243 @@
 <div align="center">
-  <img src="path/to/your/logo.png" alt="logo" width="120"/>
+  <!-- Logo placeholder: replace with the project logo once the asset is committed. -->
+  <img src="https://img.shields.io/badge/logo-coming%20soon-lightgrey?style=for-the-badge" alt="Logo placeholder"/>
 </div>
-<h1 align="center">Project Name: Catchy Tagline or Subtitle</h1>
+
+<h1 align="center">vida-portfolio</h1>
 
 <p align="center">
-  <a href="https://img.shields.io/badge/Status-In%20Development-blueviolet"><img src="https://img.shields.io/badge/Status-In%20Development-blueviolet.svg" alt="Project Status"></a>
-  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/Status-Wave%200%20Setup-blueviolet.svg" alt="Status: Wave 0 setup">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
 </p>
 
-**Tagline:** Clear, concise statement of what problem this project solves.
+<p align="center"><strong>A database-driven portfolio with a grounded AI career assistant, designed to run at $0/month.</strong></p>
 
-**Project description:** Provide a compelling 1-2 paragraph overview of your project. Explain what it is, who it is built for, and the core value proposition that sets it apart from existing solutions. Mention key architectural or technical highlights briefly.
+vida-portfolio is the personal portfolio of Franchezca Natividad Z. Banayad and a Front-End AI Engineering capstone. It is designed for recruiters, collaborators and clients, and combines a public portfolio, a private content management console, custom client proposal pages and **VIDA**, an AI assistant that answers from the portfolio's own data. All of them read from one Supabase PostgreSQL database. When a free AI provider fails or hits its rate limit, the request moves to the next one, and finally to an offline summary.
 
-[Live Demo](#live-app) · [Architecture](docs/architecture.md) · [Security & Privacy](SECURITY.md) · [MIT License](LICENSE)
+**The project is in Wave 0 (setup).** The repository holds documentation, GitHub templates and configuration stubs. There is no application code yet, so everything described below as planned is a design goal, not a working feature.
+
+[Live Demo](#live-app) · [PRD](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Security & Privacy](#-security--data-privacy) · [MIT License](LICENSE)
+
+---
 
 ## 📌 Product Overview
 
 ### What users can do
-- **Core Feature 1:** Brief description of what the user can accomplish.
-- **Core Feature 2:** Brief description of an interactive or utility workflow.
-- **Core Feature 3:** Data export, sharing, or customization options.
+
+All of these are planned:
+
+- **Explore the portfolio:** browse projects, experience and build logs on fast, server-rendered pages.
+- **Ask VIDA:** chat with an AI assistant grounded in the portfolio's published content.
+- **Check the fit:** submit a role or project brief to the Predictive Fit Analyzer and get a structured result.
+- **Export a CV:** generate a PDF CV from the current portfolio data.
+- **Book or view a proposal:** schedule a discovery call through Cal.com, or open a custom proposal page.
+- **Manage content (owner only):** update the site from mobile or desktop without redeploying.
 
 ### Why it matters
-Explain the core motivation behind the project, your target audience, and any real-world impact or business logic context.
+
+Portfolios go out of date when each edit needs a code change, and recruiters rarely have time to match a long project list to a role. Here, one content update reaches the public pages, the CV and VIDA together, and the Fit Analyzer addresses the matching problem directly.
+
+The $0 budget is also an engineering constraint. Free AI tiers have rate limits and outages, so the interface has to validate AI output, handle provider failure and stay useful when no AI provider is available.
 
 ---
 
+<a id="live-app"></a>
+
 ## 🚀 Live App
 
-[https://your-live-app-url.com/](https://your-live-app-url.com/)
-
-Describe any special configuration notes for the live environment (e.g., fallback behaviors, API keys, or test credentials).
+**Pending Deployment — Wave 1/2.** There is no live URL yet. The link will be added here after the first deployment.
 
 ---
 
 ## 📸 Screenshots
 
-*(Optional: Describe where your detailed screenshot folders are located or showcase a walkthrough GIF below)*
-
-![Walkthrough GIF](docs/screenshots/walkthrough.gif)
-
-### Portal / View A Screenshots
-
-<table width="100%">
-  <tr>
-    <td align="center" valign="top">
-      <strong>Dashboard View</strong><br><br>
-      <img src="docs/screenshots/dashboard.png" alt="Dashboard" width="400"/>
-    </td>
-    <td align="center" valign="top">
-      <strong>Calendar View</strong><br><br>
-      <img src="docs/screenshots/calendar.png" alt="Calendar" width="400"/>
-    </td>
-  </tr>
-</table>
+No screenshots exist yet because the interface has not been built. They will be stored in `docs/screenshots/` and shown here once there are real screens to capture.
 
 ---
 
 ## 🛠️ Tech Stack
 
-| # | Tool / Technology | Category | Description |
-|---|---|---|---|
-| 1 | <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white" height="20" alt="TypeScript"/> | Core Language | Enhances JavaScript with static types. |
-| 2 | <img src="https://img.shields.io/badge/React-61DAFB?style=flat&logo=react&logoColor=black" height="20" alt="React"/> | Frontend | Library for building user interfaces. |
-| 3 | <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat&logo=tailwind-css&logoColor=white" height="20" alt="Tailwind"/> | Frontend | Utility-first CSS framework. |
-| 4 | <img src="https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white" height="20" alt="Node.js"/> | Backend | JavaScript runtime environment. |
-| 5 | <img src="https://img.shields.io/badge/Firebase-FFCA28?style=flat&logo=firebase&logoColor=black" height="20" alt="Firebase"/> | Database & Auth | Authentication and Firestore database. |
-| 6 | <img src="https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white" height="20" alt="Vite"/> | Tooling | Frontend build tool. |
+This is the selected stack. None of it is installed yet.
+
+| Technology                                                                                                       | Category      | Planned role                                                                 |
+| ---------------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------- |
+| ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat&logo=nextdotjs&logoColor=white)                | Framework     | App Router pages, layouts and server-side code                               |
+| ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)         | Language      | Static typing across client and server                                       |
+| ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat&logo=tailwindcss&logoColor=white)    | Styling       | Utility-first, responsive styling                                            |
+| ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?style=flat&logo=shadcnui&logoColor=white)           | UI components | Component source that lives in the repository                                |
+| ![Zustand](https://img.shields.io/badge/Zustand-443E38?style=flat)                                               | Client state  | Interface-only state, never server data                                      |
+| ![Zod](https://img.shields.io/badge/Zod-3E67B1?style=flat&logo=zod&logoColor=white)                              | Validation    | Runtime checks on forms, APIs, webhooks, AI output and environment variables |
+| ![TanStack Query](https://img.shields.io/badge/TanStack_Query-FF4154?style=flat&logo=reactquery&logoColor=white) | Server state  | Data fetching and updates, **admin console only**                            |
+| ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat&logo=supabase&logoColor=white)               | Database      | PostgreSQL with Row Level Security (RLS), authentication and file storage    |
+| ![AI fallback chain](https://img.shields.io/badge/AI_Fallback_Chain-%240-6E56CF?style=flat)                      | AI            | Gemini → Groq → OpenRouter → offline fallback                                |
+| ![Telegram](https://img.shields.io/badge/Telegram_Bot_API-26A5E4?style=flat&logo=telegram&logoColor=white)       | Notifications | Alerts to the owner for leads, bookings, proposal views and errors           |
+| ![PostHog](https://img.shields.io/badge/PostHog_Cloud-000000?style=flat&logo=posthog&logoColor=white)            | Analytics     | Lightweight usage events                                                     |
 
 ---
 
 ## 🏗️ System Architecture
 
-Provide a high-level description or diagram mapping how your system components interact.
+This is a simplified view of the planned design.
 
 ```mermaid
 flowchart LR
-    Client[Client / Frontend] --> API[API Gateway / Backend]
-    API --> DB[(Database / Firestore)]
-    API --> AI[External AI Service]
+    Visitor([Visitor]) --> Public
+    Owner([Owner]) --> Admin
 
+    subgraph App["Next.js App Router"]
+        Public["Public pages<br/>Server Components, Zustand for UI state"]
+        Admin["Private admin console<br/>TanStack Query"]
+        API["Route Handlers and Server Actions<br/>Zod validation"]
+    end
+
+    Public --> API
+    Admin --> API
+    Public --> DB[("Supabase PostgreSQL<br/>RLS")]
+    API --> DB
+    API --> Telegram["Telegram Bot API"]
+    Visitor -. "usage events" .-> PostHog["PostHog Cloud"]
+
+    subgraph AI["$0 AI fallback chain"]
+        Gemini["Gemini"] -. "on failure" .-> Groq["Groq"]
+        Groq -. "on failure" .-> OpenRouter["OpenRouter"]
+        OpenRouter -. "on failure" .-> Offline["Offline fallback"]
+    end
+
+    API --> Gemini
 ```
+
+See [docs/Architecture.md](docs/Architecture.md) for the full design, including the request lifecycle, access policies and deployment plan.
 
 ---
 
 ## 🔒 Security & Data Privacy
 
-* **Data Encryption:** Encrypted in transit (HTTPS/TLS) and at rest.
-* **Access Control:** Enforced via strict database rules and token authentication.
-* **Environment Safety:** Secrets handled securely; `.env` files are excluded via `.gitignore`.
+**In place now**
+
+- `.gitignore` excludes `.env`, `.env.local` and `.env.*.local`.
+- `.env.example` contains placeholder values only.
+
+**Planned**
+
+- **Database access:** RLS on every table and storage bucket. Visitors can read published content only, and a single owner account has admin access.
+- **Authentication:** Supabase Auth with public sign-ups disabled and sessions verified on the server.
+- **Server-only secrets:** AI keys, the Telegram bot token and the Supabase service role key never reach the browser.
+- **Input protection:** Zod validation, rate limits and bot checks on public forms, plus signature or secret checks on webhooks.
+- **AI privacy:** free AI providers may process submitted text under their own terms. The interface will warn visitors not to enter passwords, confidential documents or sensitive personal data, and personal data will be removed before prompts are logged.
 
 ---
 
 ## ⚙️ Getting Started & Local Setup
 
-### Prerequisites
+Commands are written for PowerShell. Run them one line at a time.
 
-* Node.js (v18 or newer)
-* npm or yarn
+### Available now
 
-### Installation
+You need [Git](https://git-scm.com/).
 
-1. Clone the repository:
+```powershell
+git clone https://github.com/chezca-v/vida-portfolio.git
+Set-Location vida-portfolio
+Copy-Item .env.example .env.local
 ```
-git clone https://github.com/your-username/your-repo-name.git
-cd your-repo-name
-```
 
+The current `.env.example` is a generic stub. The planned variables are listed in the appendix of [docs/Architecture.md](docs/Architecture.md).
 
-2. Install dependencies:
-```
+### After the app is scaffolded (Wave 1)
+
+These commands **do not work yet** because there is no `package.json`. They will also need [Node.js](https://nodejs.org/) and npm.
+
+```powershell
 npm install
-```
-
-
-3. Configure environment variables:
-```
-cp .env.example .env
-# Populate your API keys and configuration settings
-```
-
-
-4. Start the development server:
-```
 npm run dev
 ```
 
-
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+The development server will then be available at `http://localhost:3000`.
 
 ---
 
 ## 🧪 Testing
 
-Run automated checks and test suites locally:
+No checks have been run, because there is no application code to check. These are planned:
 
-```
-npm run typecheck
-npm test
-npm run build
-```
+| Check      | Command            | Purpose                                    |
+| ---------- | ------------------ | ------------------------------------------ |
+| Lint       | `npm run lint`     | Find code quality problems                 |
+| Type check | `npx tsc --noEmit` | Find TypeScript errors                     |
+| Build      | `npm run build`    | Confirm that the production build succeeds |
+
+Unit, schema and RLS access tests are planned for Wave 2 onward.
+
+A starter GitHub Actions workflow exists at `.github/workflows/ci.yml`. It cannot pass until the application and its npm scripts are added.
 
 ---
 
-## 🗂️️ Repository Structure
+## 🗂️ Repository Structure
 
-```sh
-your-project-name/
-├── public/              # Static assets and public HTML pages
+✅ exists in Wave 0 · 📝 exists as a stub to be completed · 🔜 planned
+
+```text
+vida-portfolio/
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   └── bug_report.yml          ✅ Bug report form
+│   ├── workflows/
+│   │   └── ci.yml                  📝 Starter CI workflow
+│   └── pull_request_template.md    ✅ Pull request template
+├── docs/
+│   ├── AGENTS.md                   ✅ Guidelines for AI coding agents
+│   ├── Architecture.md             ✅ System architecture
+│   ├── PRD.md                      📝 Product requirements (empty)
+│   └── screenshots/                🔜 Interface screenshots
+├── public/                         🔜 Static assets
 ├── src/
-│   ├── assets/          # Images, logos, and icons
-│   ├── config/          # Configurations (e.g., database, clients)
-│   ├── components/      # Reusable UI components
-│   ├── services/        # Core application services & API callers
-│   └── utils/           # Shared helper functions
-├── api/                 # Server-side logic or serverless functions
-├── docs/                # Project documentation and architecture notes
-├── .env.example         # Environment variable template
-├── package.json         # Dependencies and build scripts
-└── README.md            # Project documentation
-
+│   ├── app/                        🔜 Public pages, admin console and API routes
+│   ├── components/                 🔜 UI components
+│   ├── lib/                        🔜 AI, Supabase, notifications and validation
+│   ├── store/                      🔜 Zustand interface state
+│   └── styles/                     🔜 Design tokens
+├── supabase/
+│   └── migrations/                 🔜 Database schema and RLS policies
+├── tests/                          🔜 Automated tests
+├── .env.example                    📝 Environment variable template
+├── .gitignore                      ✅ Git ignore rules
+├── CLAUDE.md                       ✅ Project guidance for Claude Code
+├── LICENSE                         ✅ MIT License
+├── package.json                    🔜 Dependencies and scripts
+└── README.md                       ✅ This file
 ```
 
 ---
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please feel free to open an issue or submit a pull request.
+This is a solo capstone project, but suggestions and bug reports are welcome through [GitHub Issues](https://github.com/chezca-v/vida-portfolio/issues).
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+To propose a change:
+
+1. Fork the repository and clone your fork.
+2. Create a branch: `git checkout -b feature/short-description`
+3. Commit your work: `git commit -m "Describe the change"`
+4. Push the branch: `git push origin feature/short-description`
+5. Open a pull request and complete the template.
 
 ---
 
 ## 📄 License
 
-Distributed under the MIT License. See [LICENSE](https://www.google.com/search?q=LICENSE) for more information.
+Distributed under the MIT License. See [LICENSE](LICENSE) for the full text.
 
 ---
 
-## 🤔‍💻 Meet the Team
+## 🧑‍💻 Meet the Builder
 
-<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<table align="center">
   <tr>
-    <td align="center" width="33.33%">
-      <img src="path/to/avatar1.png" alt="Member Name" style="border-radius: 50%; width: 120px; height: 120px;"><br>
-      <strong>Member Name 1</strong><br>
-      <sub>Role / Lead Developer</sub><br><br>
-      <a href="https://www.linkedin.com/in/your-linkedin-profile/">
-        <img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn">
-      </a>
-    </td>
-    <td align="center" width="33.33%">
-      <img src="path/to/avatar2.png" alt="Member Name" style="border-radius: 50%; width: 120px; height: 120px;"><br>
-      <strong>Member Name 2</strong><br>
-      <sub>Role / UI & UX Designer</sub><br><br>
-      <a href="https://www.linkedin.com/in/your-linkedin-profile/">
-        <img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn">
-      </a>
-    </td>
-    <td align="center" width="33.33%">
-      <img src="path/to/avatar3.png" alt="Member Name" style="border-radius: 50%; width: 120px; height: 120px;"><br>
-      <strong>Member Name 3</strong><br>
-      <sub>Role / Backend Engineer</sub><br><br>
-      <a href="https://www.linkedin.com/in/your-linkedin-profile/">
-        <img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn">
-      </a>
+    <td align="center">
+      <strong>Franchezca Natividad Z. Banayad</strong><br>
+      <sub>Designer and developer of vida-portfolio</sub><br><br>
+      <a href="https://www.linkedin.com/in/franchezca-banayad/"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn">
+      <a href="https://github.com/chezca-v"><img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub profile"></a>
     </td>
   </tr>
 </table>

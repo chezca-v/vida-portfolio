@@ -1,20 +1,78 @@
 # System Architecture
 
-> A high-level technical overview of the system design, components, and data flow for [Project Name].
+> A high-level technical overview of the system design, components, and data flow for **Vida Portfolio (`vida-portfolio`)**.
+
+**Status:** Wave 0 (Pre-Scaffold Architecture Spec — Next.js, CI/CD, and tests are planned for Wave 1+)  
+**Target Budget:** `$0/month` (free-tier APIs & storage; see Vercel Hobby ToS caveat in Section 6)
 
 ---
 
 ## 📐 1. System Overview
 
-Provide a brief summary of how the system works at a macro level. 
+Vida Portfolio is a server-first, database-driven personal portfolio, stealth mobile/desktop CMS PWA (`/vida-console`), custom client proposal engine (`/for/[slug]`), and grounded AI career assistant (`VIDA`). Every public view, dynamic PDF CV track, proposal page, and AI response reads from a single relational PostgreSQL database managed via Supabase.
 
-* **Architecture Style:** [e.g., Monolithic, Microservices, Serverless, Jamstack]
-* **Core Purpose:** [What architectural goals does this system prioritize? E.g., high availability, low latency, rapid iteration]
+- **Architecture Style:** **Modular Monolith + Serverless / BaaS Hybrid** (Next.js App Router combining React Server Components, Route Handlers, and Server Actions with Supabase as the managed backend).
+- **Core Purpose:**
+  - Fast, low-bandwidth, SEO-friendly public delivery via server rendering.
+  - Single-source-of-truth content updates from mobile or desktop without redeploying code.
+  - Strict access isolation (single-UID RLS and server-only secrets) despite a zero-cost stack.
+  - Graceful degradation across external API rate limits via caching, multi-provider AI fallback, and offline summaries.
+  - Theme-decoupled styling (`src/styles/tokens.css` + `// DESIGN_SLOT:`) so visual identity can be finalized independently of engineering.
 
 ```text
-[ High-Level Architecture Diagram / ASCII Art Placeholder ]
-  [Client/Frontend] ---> [API Gateway / Router] ---> [Services / Backend] ---> [Database]
+  [Public Visitor / Owner PWA]
+              │
+              ▼
+  [Next.js App Router (RSC / Layouts / Client Overlays)]
+              │
+              ▼
+  [Route Handlers (/api/*) & Server Actions + Zod Validation]
+       │               │                    │
+       ▼               ▼                    ▼
+  [Supabase BaaS]  [$0 AI Fallback]   [External Services]
+  (Auth / PG RLS   (Gemini → Groq →   (Telegram, GitHub,
+   / 6 Buckets)     OpenRouter →       Cal.com, PostHog,
+                    Offline Fallback)  Turnstile)
+```
 
+```mermaid
+flowchart TB
+    Visitor["Public Visitor / Recruiter / Client"]
+    Owner["Owner (Mobile / Desktop PWA)"]
+
+    subgraph NextApp["Next.js App Router (src/)"]
+        PublicRSC["Public SSR Routes<br/>(/, /logs/[slug], /case-study/[slug], /vouch/[token], /for/[slug])"]
+        Console["Stealth Admin CMS PWA<br/>(/vida-console/* + /vida-console/vault)"]
+        API["Route Handlers & Server Actions<br/>(/api/vida, /api/analyze-fit, /api/github, /api/metrics, /api/webhooks/*)"]
+    end
+
+    subgraph Supabase["Supabase ($0 Free Tier)"]
+        Auth["Supabase Auth<br/>(Single-UID + getClaims)"]
+        PG[("PostgreSQL (16 Tables)<br/>Single-UID RLS + Daily Aggregates")]
+        Storage["Storage (6 Buckets)<br/>5 Public + 1 Private Signed (proposal-assets)"]
+    end
+
+    subgraph External["External Free-Tier Services"]
+        AI["$0 LLM Fallback Chain<br/>Gemini API → Groq → OpenRouter → Offline Fallback"]
+        TG["Telegram Bot API<br/>(Forum Topics Webhook)"]
+        GH["GitHub REST API<br/>(@chezca-v Telemetry)"]
+        Cal["Cal.com<br/>(Booking + Webhook)"]
+        PH["PostHog Cloud<br/>(Lightweight Events)"]
+    end
+
+    Visitor --> PublicRSC
+    Visitor --> PH
+    Owner --> Console
+    Console --> Auth
+    PublicRSC --> PG
+    PublicRSC --> Storage
+    Console --> API
+    PublicRSC --> API
+    API --> PG
+    API --> AI
+    API --> TG
+    API --> GH
+    Cal -->|Verified Webhook| API
 ```
 
 ---
@@ -23,69 +81,163 @@ Provide a brief summary of how the system works at a macro level.
 
 Detail the key technologies powering each tier of the application.
 
-| Tier | Technology | Purpose / Rationale |
-| --- | --- | --- |
-| **Frontend** | [e.g., Next.js / React] | Client-side rendering and UI delivery |
-| **Backend** | [e.g., Node.js / Express or Python / FastAPI] | Business logic, API endpoints, authentication |
-| **Database** | [e.g., PostgreSQL / MongoDB] | Persistent data storage |
-| **Caching / Queue** | [e.g., Redis] | Session management and background job queues |
-| **Infrastructure** | [e.g., Docker, AWS, Vercel] | Hosting, deployment, and containerization |
+| Tier                          | Technology                                                                                                                                                | Purpose / Rationale                                                                                                                                                                                                                                                                                   |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Frontend**                  | Next.js (App Router, `src/`), React, TypeScript (strict), Tailwind CSS, shadcn/ui, Framer Motion, Zustand, React Hook Form, TanStack Query _(admin only)_ | Server Components keep public pages fast and SEO-ready; accessible UI primitives via shadcn/ui; restrained motion wrapped in `<MotionConfig reducedMotion="user">`; Zustand handles UI-only toggles; TanStack Query manages optimistic CRUD mutations strictly inside `/vida-console/*`.              |
+| **Backend**                   | Next.js Route Handlers (`/api/*`) & Server Actions, Zod                                                                                                   | Co-located serverless endpoints remove the need to host/maintain a separate Node/Express or FastAPI server. Zod provides one shared validation layer across forms, Server Actions, API routes, webhooks, AI JSON outputs, and startup env checks (`src/lib/env.ts`).                                  |
+| **Database**                  | Supabase (PostgreSQL, Auth, Storage, RLS)                                                                                                                 | Relational integrity across 16 tables, single-UID Row-Level Security, cookie-based SSR Auth (`@supabase/ssr`), and 6 storage buckets (5 public media buckets + 1 private `proposal-assets` bucket served via signed URLs).                                                                            |
+| **Caching / Queue**           | Next.js Data Cache (`revalidatePath`), Cached JSON AI Context Snapshot, Request Throttling _(no Redis)_                                                   | Avoids paid Redis/queue infrastructure on a `$0` budget: public telemetry and compact Supabase JSON context for VIDA AI cache for ~1 hour (manually invalidated from CMS settings), and `proposal_viewed` Telegram alerts throttle to first view or once per hour per slug.                           |
+| **AI & Applied Intelligence** | Gemini API (`@google/genai`) → Groq → OpenRouter → Deterministic Offline Fallback                                                                         | `$0` server-side provider fallback chain over compact cached JSON context (no paid vector DB/RAG); guarantees responses even during `429` rate limits or upstream outages.                                                                                                                            |
+| **Notifications & Analytics** | Telegram Bot API (Forum Topics), PostHog Cloud, Supabase `project_metrics`                                                                                | Telegram routes alerts into `#leads`, `#bookings`, `#proposal-views`, `#system-errors`, and `#vida-core-inbox` (no Discord webhooks). PostHog tracks funnels/referrers; server-side daily aggregated `project_metrics` counters stay immune to ad blockers and well under Supabase Free's 500 MB cap. |
+| **Integrations & Anti-Bot**   | Cal.com, GitHub REST API, Cloudflare Turnstile                                                                                                            | Embedded discovery booking gated by Exam Shield + verified booking webhook; cached live GitHub stats (`/api/github`) and auth-only CMS draft prefill (`/api/github-sync`); Turnstile/honeypot protects public forms.                                                                                  |
+| **Infrastructure**            | Vercel, GitHub, GitHub Actions _(planned)_                                                                                                                | Managed serverless hosting with preview deployments on PRs and automated checks on `main` _(see commercial-use Hobby ToS caveat in Section 6)_.                                                                                                                                                       |
 
 ---
 
 ## 🗂️ 3. Directory & Module Structure
 
-Explain how the codebase is organized to guide developers where to find or place code.
+Codebase layout planned for Wave 1+ (`*` = exists today in Wave 0; remaining folders scaffold in Waves 1–2):
 
 ```text
-root/
-├── .github/workflows/       # CI/CD automation pipelines
-├── docs/                    # Project documentation (Architecture, API specs)
+vida-portfolio/
+├── .github/
+│   └── workflows/           # Planned CI/CD pipeline (lint, typecheck, build, tests)
+├── docs/
+│   ├── PRD.md *             # Product requirements, user journeys & scope
+│   ├── Architecture.md *    # System architecture, lifecycle, DB & security spec
+│   └── screenshots/         # Walkthrough GIF & screenshots (Wave 1–4)
+├── public/
+│   ├── brand/               # Logo & favicon assets (planned)
+│   └── images/              # Avatars & static placeholders (planned)
+├── supabase/
+│   └── migrations/          # Versioned SQL schema & RLS policies (Wave 2)
 ├── src/
-│   ├── config/              # Environment configurations & database connections
-│   ├── controllers/         # Request handlers and routing logic
-│   ├── models/              # Data schemas and ORM definitions
-│   ├── services/            # Business logic and external API integrations
-│   ├── utils/               # Helper functions and shared utilities
-│   └── app.ts               # Application entry point / server initialization
-├── tests/                   # Automated unit and integration tests
-└── package.json             # Project dependencies and scripts
-
+│   ├── app/
+│   │   ├── (public)/
+│   │   │   ├── page.tsx                  # Screens 1–12 (single-scroll homepage)
+│   │   │   ├── case-study/[slug]/        # v2 SEO mirror of Screen 13 drawer
+│   │   │   ├── logs/[slug]/              # Screen 18 (Build Logs reader)
+│   │   │   ├── vouch/[token]/            # Screen 19 (single-use vouch form)
+│   │   │   └── for/[slug]/               # Screen 24 (Custom Proposal Engine, noindex)
+│   │   ├── vida-console/                 # Stealth PWA (robots Disallow + noindex — NEVER /admin/*)
+│   │   │   ├── vault/page.tsx            # Screen 20 (login gate)
+│   │   │   ├── page.tsx                  # Screen 21 (overview, leads, vouch queue, VIDA logs)
+│   │   │   ├── content/[entity]/         # Screen 22 (CRUD + GitHub Auto-Sync)
+│   │   │   ├── proposals/                # Screen 25 (proposal builder & status tracker)
+│   │   │   ├── analytics/                # Screen 26 (project_metrics + PostHog deep-links)
+│   │   │   ├── vouch-links/              # Screen 23 (single-use token generator)
+│   │   │   └── settings/                 # site_config (Exam Shield, cache sync, Telegram ping)
+│   │   ├── api/
+│   │   │   ├── vida/route.ts             # Screen 14 (rate-limited chat + prompt logger)
+│   │   │   ├── analyze-fit/route.ts      # Screen 12 Fit Analyzer → leads + Telegram
+│   │   │   ├── github/route.ts           # Cached public @chezca-v telemetry
+│   │   │   ├── github-sync/route.ts      # Auth-only draft prefill for CMS
+│   │   │   ├── metrics/route.ts          # Server-side daily counter writer
+│   │   │   ├── webhooks/cal/route.ts     # Verified Cal.com webhook → Telegram #bookings
+│   │   │   └── webhooks/telegram/route.ts# v2 shared Bot API webhook (VIDA Core)
+│   │   ├── robots.ts
+│   │   └── sitemap.ts
+│   ├── components/
+│   │   ├── ui/              # shadcn/ui primitives
+│   │   ├── sections/        # Homepage screens (marked // DESIGN_SLOT:)
+│   │   ├── overlays/        # Case Study Drawer, VIDA Chat, Cmd+K, Dynamic CV, VidaOS
+│   │   └── admin/           # /vida-console components
+│   ├── lib/
+│   │   ├── env.ts           # Zod startup environment validation
+│   │   ├── supabase/        # server.ts, client.ts, session refresh helper
+│   │   ├── ai/              # Compact JSON context builder + provider fallback router
+│   │   ├── notifications/   # Telegram Bot API helper + throttling logic
+│   │   └── validators/      # Shared Zod schemas
+│   ├── store/               # Zustand UI-only store (never server data or theme swap)
+│   └── styles/
+│       └── tokens.css       # Swappable semantic design tokens (DESIGN_SLOT baseline)
+├── tests/                   # Planned unit/schema tests & RLS access checks (Wave 2+)
+├── .env.example             # Template for required env vars (no secrets)
+├── .gitignore *
+├── CLAUDE.md *              # AI assistant rules & architecture guardrails
+├── LICENSE *                # MIT License
+├── package.json             # Dependencies & scripts (Wave 1 scaffold)
+└── README.md *
 ```
 
 ---
 
 ## 🔄 4. Data Flow & Request Lifecycle
 
-Describe how a typical request flows through the system from start to finish.
+How a typical request flows through the system (example: visitor submits a brief to `POST /api/analyze-fit` or asks a question via `POST /api/vida`):
 
-1. **Client Request:** The user triggers an action on the frontend (e.g., submitting a form).
-2. **Routing & Validation:** The API Gateway or backend router receives the request and validates payloads.
-3. **Business Logic Layer:** The controller passes data to the corresponding service layer to execute business rules.
-4. **Data Access:** The service interacts with the database or third-party APIs.
-5. **Response:** The result is returned through the middleware stack back to the client.
+1. **Client Request:** The user triggers an action on the frontend (e.g., submitting a role/project brief in the Predictive Fit Analyzer, clicking a project card, redeeming `/vouch/[token]`, or saving an edit inside `/vida-console`).
+2. **Routing & Validation:** Next.js routes the request to the matching Server Component, Server Action, or Route Handler. Cookie session refresh runs for protected `/vida-console/*` routes; public mutations check Turnstile/honeypot and rate limits; webhook endpoints verify HMAC/secret headers (`CAL_WEBHOOK_SECRET`, `X-Telegram-Bot-Api-Secret-Token`); **Zod** strictly validates incoming JSON payloads and rejects malformed inputs (`400 Bad Request`).
+3. **Business Logic Layer:** Domain helpers under `src/lib/` execute rules — loading the cached compact JSON portfolio context, running the `$0` AI fallback router (`Gemini → Groq → OpenRouter → offline summary`) with Zod validation on the structured output, checking `Exam Shield` state, stripping PII before logging `vida_prompt_logs`, or throttling `proposal_viewed` notifications.
+4. **Data Access:** Server-side Supabase clients query or mutate PostgreSQL under **Row-Level Security** (using the authenticated owner session for CMS edits, `anon` read rules for published content, or server-only credentials exclusively inside trusted Route Handlers/Server Actions for writes like `project_metrics` daily counter increments and atomic `vouch_tokens` redemption), and dispatch external calls (Telegram Bot API, GitHub REST API).
+5. **Response:** Typed HTML (Server Components) or validated JSON returns to the client with safe fallback UI if upstream services degrade. Successful CMS mutations trigger `revalidatePath()` (and invalidate the AI context snapshot) so public pages, Dynamic CV exports, and VIDA AI stay synchronized automatically.
+
+_(For public read routes like `/`, `/logs/[slug]`, and `/for/[slug]`, steps 2–4 run entirely on the server via React Server Components — keeping client JavaScript bundles small and avoiding TanStack Query on public pages.)_
 
 ---
 
 ## 🔒 5. Security & Authentication
 
-Outline how security, access control, and data protection are handled.
+- **Authentication:** Managed by **Supabase Auth** (`@supabase/ssr` cookie sessions verified server-side with `getClaims()`). Only the single owner account is provisioned in Supabase Authentication, and **public sign-ups are disabled**. Hidden entry triggers (**5 rapid taps on the 3D ID Card** on mobile or **`Ctrl + Shift + L`** on desktop) route to `/vida-console/vault` for convenience — stealth is _not_ treated as security.
+- **Authorization:** **Single-UID PostgreSQL Row-Level Security (RLS)** enforced on every table and storage bucket (never role-guessed on the client). Search engines are also blocked via `robots.ts` Disallow, `noindex, nofollow` metadata, and `sitemap.ts` exclusions on `/vida-console/*`, `/vouch/*`, and `/for/[slug]`.
 
-* **Authentication:** [e.g., JSON Web Tokens (JWT) / OAuth 2.0 / Session-based]
-* **Authorization:** Role-Based Access Control (RBAC) implemented via middleware.
-* **Data Protection:** Environment variables stored securely via GitHub Secrets / Vault; HTTPS enforced in production.
+  | Access Group                    | Tables (16 Total)                                                                                                                      | Public (`anon`) RLS Policy                                                                                                                                                              | Admin (Single Owner UID) |
+  | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+  | **Public Portfolio (11)**       | `profile`, `site_config`, `skills`, `partners`, `projects`, `experiences`, `awards`, `talks`, `services`, `build_logs`, `testimonials` | `SELECT` published/approved rows only (`testimonials`: `is_approved = true`; `site_config`: safe public fields only)                                                                    | Full CRUD                |
+  | **Tokens, Leads & AI Logs (3)** | `vouch_tokens`, `leads`, `vida_prompt_logs`                                                                                            | `leads`: `INSERT` only (zero `SELECT`); `vouch_tokens`: redeemed atomically via Server Action only; `vida_prompt_logs`: server write only                                               | Full CRUD / Read         |
+  | **Proposals & Metrics (2)**     | `client_proposals`, `project_metrics`                                                                                                  | Zero raw `SELECT`/`INSERT` (`client_proposals` served server-side strictly by valid, active, unexpired slug + optional passcode check; `project_metrics` incremented daily server-side) | Full CRUD / Read         |
+
+  _Storage Buckets (6):_ `project-media`, `schematics`, `certificates`, `logos`, `avatars` (public read, admin write) + **`proposal-assets`** (private bucket — served strictly via short-lived signed URLs). Dynamic PDF CVs compile client-side (`$0`, no `resume-exports` bucket).
+
+- **Data Protection:**
+  - **Secret Hygiene:** `.env` and `.env.local` are excluded via `.gitignore`; all required keys are validated at startup via Zod (`src/lib/env.ts`). **Never** prefix server secrets with `NEXT_PUBLIC_` (`SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `GITHUB_TOKEN`, `TURNSTILE_SECRET_KEY`, `CAL_WEBHOOK_SECRET`).
+  - **Transport & Storage:** HTTPS/TLS enforced in transit across Vercel, Supabase, and webhooks; encryption at rest managed by Supabase.
+  - **Webhook & Free-Tier LLM Safety:** External webhooks verify secret tokens/signatures before processing. Because free-tier LLM APIs may process submitted text under provider terms, the UI displays an explicit warning not to paste NDAs, passwords, or sensitive PII into VIDA Chat or the Fit Analyzer.
 
 ---
 
 ## 🚀 6. Deployment & Infrastructure
 
-Briefly explain how code moves from development to production.
+- **CI/CD Pipeline:** Planned via **GitHub Actions** (`.github/workflows/ci.yml`, added in Wave 1+) to run automated checks on every Pull Request and push to `main`:
+  1. `npm ci`
+  2. `npm run lint`
+  3. `npx tsc --noEmit`
+  4. `npm run build`
+  5. Automated unit/Zod/RLS test suite _(added in Wave 2+)_
+- **Environments:**
+  - `development` — Local workstation (`D:\CODES\vida-portfolio`), running `npm run dev` on `http://localhost:3000` with local `.env.local` secrets and development Supabase keys.
+  - `staging` — Automated **Vercel Preview Deployments** generated per Pull Request / feature branch (or merges to a `develop` branch once introduced), used to verify layout, responsiveness, and migrations before merging.
+  - `production` — Automated deployment triggered by merges to `main` (strictly following Conventional Commits 1.0.0), serving the live site over HTTPS.
+- **Free-Tier Operational Guardrails:**
+  - **Supabase Free** pauses after 1 week of inactivity and provides no automatic backups — schedule periodic `pg_dump` backups and keep a lightweight health check/activity habit once live.
+  - **Vercel Hobby** permits personal, non-commercial use only. If actively selling commercial services or processing paid client engagements for Vida Tech Services on the production domain, verify hosting ToS or switch to a commercial-friendly host/tier before launch.
 
-* **CI/CD Pipeline:** Automated via GitHub Actions (linting and testing run on every PR).
-* **Environments:**
-* `development` — Local machine environment.
-* `staging` — Automated deployment on merges to the `develop` branch.
-* `production` — Manual or automated promotion on releases to the `main` branch.
+---
 
+## Appendix: Planned `.env.example` & Local Verification
 
+```env
+# Public (safe for browser bundle)
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+NEXT_PUBLIC_POSTHOG_KEY=
+NEXT_PUBLIC_POSTHOG_HOST=
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 
+# Server-Only Secrets (NEVER add NEXT_PUBLIC_ prefix)
+SUPABASE_SERVICE_ROLE_KEY=
+GEMINI_API_KEY=
+GROQ_API_KEY=
+OPENROUTER_API_KEY=
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
+TELEGRAM_WEBHOOK_SECRET=
+GITHUB_TOKEN=
+TURNSTILE_SECRET_KEY=
+CAL_WEBHOOK_SECRET=
+```
+
+- **Wave 0 (Now):** Verify Conventional Commits (`git log --oneline`) and confirm zero secrets are tracked (`git status`).
+- **Wave 1+ (Post-scaffold):** Run `npm run lint`, `npx tsc --noEmit`, and `npm run build` before committing app changes.
+- **Wave 2+ (Planned tests):** Unit tests for Zod schemas, AI fallback router, and atomic `vouch_tokens` redemption, plus RLS tests confirming `anon` cannot `SELECT` private tables or mutate portfolio data.

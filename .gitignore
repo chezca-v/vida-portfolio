@@ -1,19 +1,27 @@
-# Dependencies / Packages
-node_modules/
-venv/
-env/
-__pycache__/
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
 
-# Environment & Secret Configuration
+# next.js
+/.next/
+/out/
+/build
+
+# env files (NEVER commit secrets)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
-# Build & Output Directories
-dist/
-build/
-*.log
+# logs & debug
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 
-# OS Specific Files
+# misc
 .DS_Store
 Thumbs.db
+*.pem
+.vercel
+*.tsbuildinfo
+next-env.d.ts
