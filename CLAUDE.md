@@ -28,3 +28,14 @@ Personal portfolio, stealth mobile/desktop CMS PWA, custom proposal engine (`/fo
 - Validate all inputs, Server Actions, AI JSON outputs, and env vars with Zod.
 - Keep commits small and strictly formatted with **Conventional Commits 1.0.0** (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`).
 - Always run `npm run lint`, typecheck, and `npm run build` after app code changes (once Next.js is scaffolded).
+
+## Learned Rules (FE-03)
+
+Each rule comes from a real difference between the two FE-03 builds and can fail a review.
+
+- **Model state explicitly:** when a spec names a state (for example `availabilityMode`: open | limited | closed), the schema must be a Zod enum for it. Free text standing in for a state fails review.
+- **Cross-field rules live in the schema:** when one field's validity depends on another (an empty booking link is valid only when the mode is `closed`), put it in `superRefine` and add one passing and one failing test. A rule that only the UI enforces fails review.
+- **Admin routes must not soft-404:** a `/vida-console/*` page that is not available to the user must return a real 404 or redirect in a production build. Run `npm run build`, then `next start`, and confirm the status code. A `200` response with a "not found" body fails review.
+- **Run lint before declaring a form done:** use `useWatch({ control, name })`, not `watch()`, with react-hook-form (the React Compiler lint flags `watch`). `npm run lint` must exit 0.
+- **Keep new test config out of the existing glob:** vitest config is `vitest.config.mts` and includes only `tests/**/*.test.ts`, so it does not collect the `node:test` `.mts` files that `npm test` runs.
+- **Do not trust a regex over the DOM:** when checking rendered HTML for `disabled`, `aria-*` or similar, read the element's real attributes, not a substring match against class names.
