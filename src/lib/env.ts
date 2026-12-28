@@ -1,0 +1,41 @@
+import "server-only";
+import { z } from "zod";
+
+const optionalSecret = z.string().min(1).optional();
+
+// Integration keys stay optional until the wave that uses them. Make a key
+// required in the same change that adds its first use.
+const envSchema = z.object({
+  NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
+  NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1).optional(),
+  NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1).optional(),
+  NEXT_PUBLIC_POSTHOG_HOST: z.url().optional(),
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+
+  SUPABASE_SERVICE_ROLE_KEY: optionalSecret,
+  GEMINI_API_KEY: optionalSecret,
+  GROQ_API_KEY: optionalSecret,
+  OPENROUTER_API_KEY: optionalSecret,
+  TELEGRAM_BOT_TOKEN: optionalSecret,
+  TELEGRAM_CHAT_ID: optionalSecret,
+  TELEGRAM_WEBHOOK_SECRET: optionalSecret,
+  GITHUB_TOKEN: optionalSecret,
+  TURNSTILE_SECRET_KEY: optionalSecret,
+  CAL_WEBHOOK_SECRET: optionalSecret,
+});
+
+// Unfilled lines in .env.local arrive as empty strings, so treat them as unset.
+const definedValues = Object.fromEntries(
+  Object.entries(process.env).filter(([, value]) => value !== ""),
+);
+
+const result = envSchema.safeParse(definedValues);
+
+if (!result.success) {
+  throw new Error(
+    `Invalid environment variables:\n${z.prettifyError(result.error)}`,
+  );
+}
+
+export const env = result.data;

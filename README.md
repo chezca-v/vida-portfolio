@@ -6,7 +6,7 @@
 <h1 align="center">vida-portfolio</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-Wave%200%20Setup-blueviolet.svg" alt="Status: Wave 0 setup">
+  <img src="https://img.shields.io/badge/Status-In%20Development-blueviolet.svg" alt="Status: In development">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
 </p>
 
@@ -14,9 +14,9 @@
 
 vida-portfolio is the personal portfolio of Franchezca Natividad Z. Banayad and a Front-End AI Engineering capstone. It is designed for recruiters, collaborators and clients, and combines a public portfolio, a private content management console, custom client proposal pages and **VIDA**, an AI assistant that answers from the portfolio's own data. All of them read from one Supabase PostgreSQL database. When a free AI provider fails or hits its rate limit, the request moves to the next one, and finally to an offline summary.
 
-**The project is in Wave 0 (setup).** The repository holds documentation, GitHub templates and configuration stubs. There is no application code yet, so everything described below as planned is a design goal, not a working feature.
+**The project is at the start of Wave 1.** The Next.js app is scaffolded and has a temporary homepage. The features described below are planned and do not work yet.
 
-[Live Demo](#live-app) · [PRD](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Security & Privacy](#-security--data-privacy) · [MIT License](LICENSE)
+[Live Demo](#live-app) · [PRD](docs/PRD.md) · [Architecture](docs/Architecture.md) · [Security & Privacy](#-security--data-privacy) · [MIT License](LICENSE)
 
 ---
 
@@ -51,13 +51,13 @@ The $0 budget is also an engineering constraint. Free AI tiers have rate limits 
 
 ## 📸 Screenshots
 
-No screenshots exist yet because the interface has not been built. They will be stored in `docs/screenshots/` and shown here once there are real screens to capture.
+No screenshots exist yet because only a temporary homepage has been built. They will be stored in `docs/screenshots/` and shown here once there are real screens to capture.
 
 ---
 
 ## 🛠️ Tech Stack
 
-This is the selected stack. None of it is installed yet.
+Next.js, TypeScript, Tailwind CSS, shadcn/ui, Zustand and Zod are installed. TanStack Query, Supabase, the AI providers, Telegram and PostHog will be added in Wave 2.
 
 | Technology                                                                                                       | Category      | Planned role                                                                 |
 | ---------------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------- |
@@ -114,8 +114,8 @@ See [docs/Architecture.md](docs/Architecture.md) for the full design, including 
 
 **In place now**
 
-- `.gitignore` excludes `.env`, `.env.local` and `.env.*.local`.
-- `.env.example` contains placeholder values only.
+- `.gitignore` excludes every `.env` file except `.env.example`, which contains no secrets.
+- Zod validates environment variables in a server-only module, `src/lib/env.ts`.
 
 **Planned**
 
@@ -131,50 +131,42 @@ See [docs/Architecture.md](docs/Architecture.md) for the full design, including 
 
 Commands are written for PowerShell. Run them one line at a time.
 
-### Available now
+### Prerequisites
 
-You need [Git](https://git-scm.com/).
+- [Git](https://git-scm.com/)
+- [Node.js](https://nodejs.org/) 24 (the version in `.nvmrc`) and npm
+
+### Installation
 
 ```powershell
 git clone https://github.com/chezca-v/vida-portfolio.git
 Set-Location vida-portfolio
 Copy-Item .env.example .env.local
-```
-
-The current `.env.example` is a generic stub. The planned variables are listed in the appendix of [docs/Architecture.md](docs/Architecture.md).
-
-### After the app is scaffolded (Wave 1)
-
-These commands **do not work yet** because there is no `package.json`. They will also need [Node.js](https://nodejs.org/) and npm.
-
-```powershell
 npm install
 npm run dev
 ```
 
-The development server will then be available at `http://localhost:3000`.
+Open `http://localhost:3000`. No API keys are needed yet; the integration variables in `.env.local` can stay empty until Wave 2.
 
 ---
 
 ## 🧪 Testing
 
-No checks have been run, because there is no application code to check. These are planned:
+Run these before committing app changes. GitHub Actions is set up to run them on pushes and pull requests to `main` and `develop`.
 
 | Check      | Command            | Purpose                                    |
 | ---------- | ------------------ | ------------------------------------------ |
 | Lint       | `npm run lint`     | Find code quality problems                 |
-| Type check | `npx tsc --noEmit` | Find TypeScript errors                     |
+| Type check | `npm run typecheck` | Find TypeScript errors                     |
 | Build      | `npm run build`    | Confirm that the production build succeeds |
 
-Unit, schema and RLS access tests are planned for Wave 2 onward.
-
-A starter GitHub Actions workflow exists at `.github/workflows/ci.yml`. It cannot pass until the application and its npm scripts are added.
+There are no automated tests yet. Unit, schema and RLS access tests are planned for Wave 2 onward.
 
 ---
 
 ## 🗂️ Repository Structure
 
-✅ exists in Wave 0 · 📝 exists as a stub to be completed · 🔜 planned
+✅ exists · 🚧 started · 🔜 planned
 
 ```text
 vida-portfolio/
@@ -182,28 +174,31 @@ vida-portfolio/
 │   ├── ISSUE_TEMPLATE/
 │   │   └── bug_report.yml          ✅ Bug report form
 │   ├── workflows/
-│   │   └── ci.yml                  📝 Starter CI workflow
+│   │   └── ci.yml                  ✅ Lint, type check and build
 │   └── pull_request_template.md    ✅ Pull request template
 ├── docs/
 │   ├── AGENTS.md                   ✅ Guidelines for AI coding agents
 │   ├── Architecture.md             ✅ System architecture
-│   ├── PRD.md                      📝 Product requirements (empty)
+│   ├── PRD.md                      ✅ Product requirements
 │   └── screenshots/                🔜 Interface screenshots
 ├── public/                         🔜 Static assets
 ├── src/
-│   ├── app/                        🔜 Public pages, admin console and API routes
-│   ├── components/                 🔜 UI components
-│   ├── lib/                        🔜 AI, Supabase, notifications and validation
+│   ├── app/                        🚧 Temporary homepage; more routes planned
+│   ├── components/                 🚧 shadcn/ui button and motion settings
+│   ├── lib/                        🚧 Environment validation; services planned
 │   ├── store/                      🔜 Zustand interface state
-│   └── styles/                     🔜 Design tokens
+│   └── styles/                     🚧 Placeholder design tokens
 ├── supabase/
 │   └── migrations/                 🔜 Database schema and RLS policies
 ├── tests/                          🔜 Automated tests
-├── .env.example                    📝 Environment variable template
+├── .env.example                    ✅ Environment variable template
 ├── .gitignore                      ✅ Git ignore rules
+├── .nvmrc                          ✅ Node.js version
+├── AGENTS.md                       ✅ Next.js guidance for AI agents
 ├── CLAUDE.md                       ✅ Project guidance for Claude Code
 ├── LICENSE                         ✅ MIT License
-├── package.json                    🔜 Dependencies and scripts
+├── components.json                 ✅ shadcn/ui settings
+├── package.json                    ✅ Dependencies and scripts
 └── README.md                       ✅ This file
 ```
 
@@ -236,7 +231,7 @@ Distributed under the MIT License. See [LICENSE](LICENSE) for the full text.
     <td align="center">
       <strong>Franchezca Natividad Z. Banayad</strong><br>
       <sub>Designer and developer of vida-portfolio</sub><br><br>
-      <a href="https://www.linkedin.com/in/franchezca-banayad/"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn">
+      <a href="https://www.linkedin.com/in/franchezca-banayad/"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
       <a href="https://github.com/chezca-v"><img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub profile"></a>
     </td>
   </tr>

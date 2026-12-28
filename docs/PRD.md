@@ -4,7 +4,7 @@
 **Status:** In Development (Phase: Setup / FlyRank Front-End AI Engineering Capstone)  
 **Target Live URL:** TBD (Pending Deployment — do NOT invent live URLs)  
 **Repository:** https://github.com/chezca-v/vida-portfolio  
-**Contact:** franchezca.z.bnyd@gmail.com | LinkedIn: https://www.linkedin.com/in/franchezca-natividad-banayad-25b278261/
+**Contact:** franchezca.z.bnyd@gmail.com | LinkedIn: https://www.linkedin.com//in/franchezca-banayad/
 
 ---
 
@@ -75,7 +75,7 @@
 
 | Wave                                       | Scope                                                                                                                                                                                                                                                                                 | Status          |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| **Wave 0 (Ass 1 — Setup)**                 | Toolchain check, repo scaffolding, `README.md`, `LICENSE`, `.gitignore`, `CLAUDE.md`, `docs/PRD.md`, `docs/ARD.md`, first Conventional Commits, AI README critique                                                                                                                    | **In Progress** |
+| **Wave 0 (Ass 1 — Setup)**                 | Toolchain check, repo scaffolding, `README.md`, `LICENSE`, `.gitignore`, `CLAUDE.md`, `docs/PRD.md`, `docs/Architecture.md`, first Conventional Commits, AI README critique                                                                                                           | **In Progress** |
 | **Wave 1 (Core UI + Placeholder Tokens)**  | Next.js App Router scaffold, `src/styles/tokens.css`, core public homepage sections (Screens 1–12), Case Study Drawer (13), Spotlight Search (16), Dynamic CV modal (17) using typed seed data                                                                                        | Planned         |
 | **Wave 2 (Backend, CMS & AI)**             | Supabase 16-table schema + single-UID RLS + 6 buckets, `/vida-console/*` PWA (Screens 20–23), `/vouch/[token]` (19), VIDA AI & Predictive Fit Analyzer `$0` fallback chain, GitHub telemetry, Telegram Forum Topic alerts, PostHog + `project_metrics`, Cal.com webhook + Exam Shield | Planned         |
 | **Wave 3 (Client Growth & Deep Content)**  | Custom Proposal Engine `/for/[slug]` (Screen 24), Proposal Builder (25), Analytics Dashboard (26), Build Logs `/logs/[slug]` (18), SEO `/case-study/[slug]`                                                                                                                           | Planned         |
