@@ -83,7 +83,15 @@ test("visitors cannot read private data", async () => {
   }
   await assertRejected("select telegram_alerts_enabled from site_config", /permission denied/);
   await assertRejected("select vouch_token_id from testimonials", /permission denied/);
-  assert.equal(await countRows("select exam_shield_enabled from site_config"), 1);
+  assert.equal(await countRows("select availability_label from site_config"), 1);
+});
+
+test("the exam shield columns are gone", async () => {
+  const { rows } = await database.query(
+    `select 1 from information_schema.columns
+     where table_name = 'site_config' and column_name like 'exam_shield%'`,
+  );
+  assert.equal(rows.length, 0);
 });
 
 test("visitors cannot write to any table or call admin functions", async () => {

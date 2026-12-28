@@ -24,7 +24,7 @@
 
 1. **Multi-track identity without UI bloat:** Static resumes flatten a builder working across software/AI, embedded hardware/IoT, and executive leadership. Dynamic filtering (Projects & Experience) and a role-tailored CV generator let each audience find relevant proof in seconds — without switching global website themes.
 2. **Single-source-of-truth maintenance:** Publishing one award, build log, or project via the mobile PWA automatically updates the public site, the dynamic PDF CV tracks, the VIDA AI knowledge context, and the Predictive Fit Analyzer.
-3. **Conversion without friction:** Prospective clients and recruiters move smoothly from architecture case studies → skill-fit analysis → Cal.com discovery booking or custom `/for/[slug]` proposals, protected by **Exam Shield** scheduling controls during university exam weeks.
+3. **Conversion without friction:** Prospective clients and recruiters move smoothly from architecture case studies → skill-fit analysis → Cal.com discovery booking or custom `/for/[slug]` proposals.
 4. **Honest, cost-conscious AI engineering:** Runs on a `$0` multi-provider LLM fallback chain over compact cached JSON context (no paid vector DB), explicitly separating live production apps from scaffolded prototypes or forked team repositories.
 
 ---
@@ -33,7 +33,7 @@
 
 ### A. Public Visitors, Recruiters & Founders (Screens 1–18)
 
-- **Unified Hero & Interactive 3D Digital ID Card (Screen 1):** Inspect credentials, live availability badge (auto-controlled by Exam Shield), and a flippable ID card displaying a PCB circuit motif, quick stats, and QR code.
+- **Unified Hero & Interactive 3D Digital ID Card (Screen 1):** Inspect credentials, live availability badge (set by the owner in settings), and a flippable ID card displaying a PCB circuit motif, quick stats, and QR code.
 - **Ecosystem Strip & Live Proof-of-Work (Screens 2–3):** View partner/org affiliations, categorized skills matrix, education/scholarships, and cached live **GitHub Telemetry** (`@chezca-v`).
 - **Ventures vs. Filterable Projects Engine (Screens 4–5):** Browse flagship builds separately from hackathons/academic builds using **4 category pills** (`All`, `Software & AI`, `IoT & Hardware`, `Research & Data`), uptime indicators, and a **3-stage hardware pipeline bar** (`Sensors & MCUs → Edge Logic → Cloud & Alert UI`) for IoT systems.
 - **Dual-Track Journey, Awards, Talks, Services & Build Logs (Screens 6–10, 18):** Filter experience across `All`, `Work & Engineering`, and `Leadership & Orgs`; inspect awards/published research, talks/slides, productized service offerings, and markdown technical post-mortems at `/logs/[slug]`.
@@ -42,7 +42,7 @@
 - **Predictive AI Partner & Fit Analyzer (Screen 12):** Select engagement intent (`Hire for a Role`, `Build a Product/MVP`, `Collaborate/Sponsor`, `Consulting`), paste a role/brief (with explicit non-confidentiality warning), receive a Zod-validated skill match + matching project IDs + 3-step roadmap, and submit the brief directly to the owner's inbox.
 - **Role-Tailored Dynamic CV Modal (Screen 17):** Pick a track (`Full-Stack & AI`, `Hardware, IoT & Embedded`, or `Product & Leadership`), preview a 1-page ATS layout generated live from the database, and export via `$0` client-side Print-to-PDF.
 - **Spotlight Search & VidaOS (Screens 15–16):** Jump instantly across sections/stacks/actions via `Cmd+K` / `Ctrl+K` (or mobile search pill); optional lazy-loaded **VidaOS** mini-desktop (v3) featuring draggable project folders and an interactive **IoT Flood Telemetry Simulator**.
-- **Verified Vouch Wall & Discovery Booking (Screens 11–12):** Read moderated testimonials and book a discovery call directly via embedded Cal.com (automatically gated during Exam Shield).
+- **Verified Vouch Wall & Discovery Booking (Screens 11–12):** Read moderated testimonials and book a discovery call directly via embedded Cal.com.
 
 ### B. External Vouch Contributors & Invited Clients (Screens 19, 24)
 
@@ -54,7 +54,7 @@
 - **Stealth Mobile & Desktop CMS PWA (`/vida-console/*`):** Unlinked admin console triggered via **5 rapid taps on the 3D ID Card** (mobile) or **`Ctrl + Shift + L`** (desktop), routing to `/vida-console/vault` (login gate).
 - **Full CRUD & GitHub Auto-Sync (Screen 22):** Manage profile, skills, partners, projects (including IoT pipeline & media uploads), experiences, awards, talks, services, and build logs — plus an auth-only GitHub repo fetcher to prefill drafts.
 - **Inbox, Vouch Queue & Prompt Intelligence (Screen 21):** Review contact/analyzer leads, approve/hide pending vouches with one tap, and inspect anonymized VIDA query trends.
-- **Proposal Builder, Vouch Generator, Analytics & Settings (Screens 23, 25, 26):** Generate `/vouch/[token]` links, build/track `/for/[slug]` proposals, monitor exact ad-blocker-immune counts in `/vida-console/analytics`, toggle **Exam Shield**, revalidate cache, and send Telegram test pings.
+- **Proposal Builder, Vouch Generator, Analytics & Settings (Screens 23, 25, 26):** Generate `/vouch/[token]` links, build/track `/for/[slug]` proposals, monitor exact ad-blocker-immune counts in `/vida-console/analytics`, update the availability status, revalidate cache, and send Telegram test pings.
 
 ---
 
@@ -80,7 +80,7 @@
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
 | **Wave 0 (Ass 1 — Setup)**                 | Toolchain check, repo scaffolding, `README.md`, `LICENSE`, `.gitignore`, `CLAUDE.md`, `docs/PRD.md`, `docs/Architecture.md`, first Conventional Commits, AI README critique                                                                                                           | **In Progress** |
 | **Wave 1 (Core UI + Placeholder Tokens)**  | Next.js App Router scaffold, `src/styles/tokens.css`, core public homepage sections (Screens 1–12), Case Study Drawer (13), Spotlight Search (16), Dynamic CV modal (17) using typed seed data                                                                                        | Planned         |
-| **Wave 2 (Backend, CMS & AI)**             | Neon 17-table schema + RLS with visitor/admin roles + 6 buckets, `/vida-console/*` PWA (Screens 20–23), `/vouch/[token]` (19), VIDA AI & Predictive Fit Analyzer `$0` fallback chain, GitHub telemetry, Telegram Forum Topic alerts, PostHog + `project_metrics`, Cal.com webhook + Exam Shield | Planned         |
+| **Wave 2 (Backend, CMS & AI)**             | Neon 17-table schema + RLS with visitor/admin roles + 6 buckets, `/vida-console/*` PWA (Screens 20–23), `/vouch/[token]` (19), VIDA AI & Predictive Fit Analyzer `$0` fallback chain, GitHub telemetry, Telegram Forum Topic alerts, PostHog + `project_metrics`, Cal.com webhook | Planned         |
 | **Wave 3 (Client Growth & Deep Content)**  | Custom Proposal Engine `/for/[slug]` (Screen 24), Proposal Builder (25), Analytics Dashboard (26), Build Logs `/logs/[slug]` (18), SEO `/case-study/[slug]`                                                                                                                           | Planned         |
 | **Wave 4 (Signature Polish & Final Skin)** | Final brand theme tokens swapped into `DESIGN_SLOT`s, 3D ID Card physics, lazy-loaded **VidaOS** + IoT Flood Telemetry Simulator (Screen 15), full walkthrough GIF + screenshots, production launch                                                                                   | Planned         |
 
