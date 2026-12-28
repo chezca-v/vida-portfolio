@@ -66,18 +66,21 @@
    - **ReGrade:** Document as capstone hardware/software scaffold; ESP32 firmware currently remains fail-closed pending calibration.
    - **LinawAI (`appcon2026-lumiere-linawai`) & LingapLink (`carmen-the-parasight`):** Explicitly label forked team repositories and personal contribution boundaries.
    - **Solace.ai:** Distinguish native SQLite (`sqflite`) offline architecture from the deployed in-memory web demo.
-   - **Verify before public launch:** Official GWA (`1.39/1.00` vs. earlier `1.45` draft), MSC Intramuros member count (`82+` vs. `170+` drafts), and custom LinkedIn slug.
+   - **Verify before public launch:** custom LinkedIn slug.
+   - **Figures that change over time:** GWA, the MSC Intramuros member count and similar figures are editable records in `portfolio_facts`, each with an "as of" date. They stay hidden until the owner enters and publishes a current value. Never hardcode them in UI copy, the CV or AI context.
 4. **No Fake Metrics or Live URLs:** Do not fabricate deployed URLs, screenshot files, uptime stats, or benchmark numbers in documentation or UI copy.
 
 ---
 
 ## 5. Phased Delivery Plan
 
+**Current order:** the Wave 2 database and backend come first, before the Wave 1 screens.
+
 | Wave                                       | Scope                                                                                                                                                                                                                                                                                 | Status          |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
 | **Wave 0 (Ass 1 — Setup)**                 | Toolchain check, repo scaffolding, `README.md`, `LICENSE`, `.gitignore`, `CLAUDE.md`, `docs/PRD.md`, `docs/Architecture.md`, first Conventional Commits, AI README critique                                                                                                           | **In Progress** |
 | **Wave 1 (Core UI + Placeholder Tokens)**  | Next.js App Router scaffold, `src/styles/tokens.css`, core public homepage sections (Screens 1–12), Case Study Drawer (13), Spotlight Search (16), Dynamic CV modal (17) using typed seed data                                                                                        | Planned         |
-| **Wave 2 (Backend, CMS & AI)**             | Supabase 16-table schema + single-UID RLS + 6 buckets, `/vida-console/*` PWA (Screens 20–23), `/vouch/[token]` (19), VIDA AI & Predictive Fit Analyzer `$0` fallback chain, GitHub telemetry, Telegram Forum Topic alerts, PostHog + `project_metrics`, Cal.com webhook + Exam Shield | Planned         |
+| **Wave 2 (Backend, CMS & AI)**             | Supabase 17-table schema + single-UID RLS + 6 buckets, `/vida-console/*` PWA (Screens 20–23), `/vouch/[token]` (19), VIDA AI & Predictive Fit Analyzer `$0` fallback chain, GitHub telemetry, Telegram Forum Topic alerts, PostHog + `project_metrics`, Cal.com webhook + Exam Shield | Planned         |
 | **Wave 3 (Client Growth & Deep Content)**  | Custom Proposal Engine `/for/[slug]` (Screen 24), Proposal Builder (25), Analytics Dashboard (26), Build Logs `/logs/[slug]` (18), SEO `/case-study/[slug]`                                                                                                                           | Planned         |
 | **Wave 4 (Signature Polish & Final Skin)** | Final brand theme tokens swapped into `DESIGN_SLOT`s, 3D ID Card physics, lazy-loaded **VidaOS** + IoT Flood Telemetry Simulator (Screen 15), full walkthrough GIF + screenshots, production launch                                                                                   | Planned         |
 

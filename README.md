@@ -14,7 +14,7 @@
 
 vida-portfolio is the personal portfolio of Franchezca Natividad Z. Banayad and a Front-End AI Engineering capstone. It is designed for recruiters, collaborators and clients, and combines a public portfolio, a private content management console, custom client proposal pages and **VIDA**, an AI assistant that answers from the portfolio's own data. All of them read from one Supabase PostgreSQL database. When a free AI provider fails or hits its rate limit, the request moves to the next one, and finally to an offline summary.
 
-**The project is at the start of Wave 1.** The Next.js app is scaffolded and has a temporary homepage. The features described below are planned and do not work yet.
+**The backend is being built first.** The Next.js app is scaffolded with a temporary homepage, and the database schema and access rules are written and tested locally. No hosted database is connected yet. The features described below are planned and do not work yet.
 
 [Live Demo](#live-app) · [PRD](docs/PRD.md) · [Architecture](docs/Architecture.md) · [Security & Privacy](#-security--data-privacy) · [MIT License](LICENSE)
 
@@ -57,7 +57,7 @@ No screenshots exist yet because only a temporary homepage has been built. They 
 
 ## 🛠️ Tech Stack
 
-Next.js, TypeScript, Tailwind CSS, shadcn/ui, Zustand and Zod are installed. TanStack Query, Supabase, the AI providers, Telegram and PostHog will be added in Wave 2.
+Next.js, TypeScript, Tailwind CSS, shadcn/ui, Zustand and Zod are installed. The Supabase schema is written. The Supabase client, TanStack Query, the AI providers, Telegram and PostHog will be added in Wave 2.
 
 | Technology                                                                                                       | Category      | Planned role                                                                 |
 | ---------------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------- |
@@ -159,8 +159,9 @@ Run these before committing app changes. GitHub Actions is set up to run them on
 | Lint       | `npm run lint`     | Find code quality problems                 |
 | Type check | `npm run typecheck` | Find TypeScript errors                     |
 | Build      | `npm run build`    | Confirm that the production build succeeds |
+| Database tests | `npm test` | Check migrations and access rules |
 
-There are no automated tests yet. Unit, schema and RLS access tests are planned for Wave 2 onward.
+`npm test` applies the migrations to an in-memory PostgreSQL database and checks who can read and change each kind of data. Unit tests for the AI fallback and validation code are planned.
 
 ---
 
@@ -179,6 +180,7 @@ vida-portfolio/
 ├── docs/
 │   ├── AGENTS.md                   ✅ Guidelines for AI coding agents
 │   ├── Architecture.md             ✅ System architecture
+│   ├── DATABASE.md                 ✅ Database setup and editing guide
 │   ├── PRD.md                      ✅ Product requirements
 │   └── screenshots/                🔜 Interface screenshots
 ├── public/                         🔜 Static assets
@@ -189,8 +191,8 @@ vida-portfolio/
 │   ├── store/                      🔜 Zustand interface state
 │   └── styles/                     🚧 Placeholder design tokens
 ├── supabase/
-│   └── migrations/                 🔜 Database schema and RLS policies
-├── tests/                          🔜 Automated tests
+│   └── migrations/                 ✅ Database schema and access rules
+├── tests/                          ✅ Database access tests
 ├── .env.example                    ✅ Environment variable template
 ├── .gitignore                      ✅ Git ignore rules
 ├── .nvmrc                          ✅ Node.js version
