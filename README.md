@@ -12,9 +12,9 @@
 
 <p align="center"><strong>A database-driven portfolio with a grounded AI career assistant, designed to run at $0/month.</strong></p>
 
-vida-portfolio is the personal portfolio of Franchezca Natividad Z. Banayad and a Front-End AI Engineering capstone. It is designed for recruiters, collaborators and clients, and combines a public portfolio, a private content management console, custom client proposal pages and **VIDA**, an AI assistant that answers from the portfolio's own data. All of them read from one Supabase PostgreSQL database. When a free AI provider fails or hits its rate limit, the request moves to the next one, and finally to an offline summary.
+vida-portfolio is the personal portfolio of Franchezca Natividad Z. Banayad and a Front-End AI Engineering capstone. It is designed for recruiters, collaborators and clients, and combines a public portfolio, a private content management console, custom client proposal pages and **VIDA**, an AI assistant that answers from the portfolio's own data. All of them read from one PostgreSQL database hosted on Neon. When a free AI provider fails or hits its rate limit, the request moves to the next one, and finally to an offline summary.
 
-**The backend is being built first.** The Next.js app is scaffolded with a temporary homepage, and the database schema and access rules are written and tested locally. No hosted database is connected yet. The features described below are planned and do not work yet.
+**The backend is being built first.** The Next.js app is scaffolded with a temporary homepage, and the database, access rules, login service and file storage are set up on Neon. The app does not use them yet. The features described below are planned and do not work yet.
 
 [Live Demo](#live-app) · [PRD](docs/PRD.md) · [Architecture](docs/Architecture.md) · [Security & Privacy](#-security--data-privacy) · [MIT License](LICENSE)
 
@@ -57,7 +57,7 @@ No screenshots exist yet because only a temporary homepage has been built. They 
 
 ## 🛠️ Tech Stack
 
-Next.js, TypeScript, Tailwind CSS, shadcn/ui, Zustand and Zod are installed. The Supabase schema is written. The Supabase client, TanStack Query, the AI providers, Telegram and PostHog will be added in Wave 2.
+Next.js, TypeScript, Tailwind CSS, shadcn/ui, Zustand and Zod are installed. The database schema is written. The Neon connection and login, TanStack Query, the AI providers, Telegram and PostHog will be added in Wave 2.
 
 | Technology                                                                                                       | Category      | Planned role                                                                 |
 | ---------------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------- |
@@ -68,7 +68,7 @@ Next.js, TypeScript, Tailwind CSS, shadcn/ui, Zustand and Zod are installed. The
 | ![Zustand](https://img.shields.io/badge/Zustand-443E38?style=flat)                                               | Client state  | Interface-only state, never server data                                      |
 | ![Zod](https://img.shields.io/badge/Zod-3E67B1?style=flat&logo=zod&logoColor=white)                              | Validation    | Runtime checks on forms, APIs, webhooks, AI output and environment variables |
 | ![TanStack Query](https://img.shields.io/badge/TanStack_Query-FF4154?style=flat&logo=reactquery&logoColor=white) | Server state  | Data fetching and updates, **admin console only**                            |
-| ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat&logo=supabase&logoColor=white)               | Database      | PostgreSQL with Row Level Security (RLS), authentication and file storage    |
+| ![Neon](https://img.shields.io/badge/Neon-00E599?style=flat&logo=neon&logoColor=black)               | Database      | PostgreSQL with Row Level Security (RLS), authentication and file storage    |
 | ![AI fallback chain](https://img.shields.io/badge/AI_Fallback_Chain-%240-6E56CF?style=flat)                      | AI            | Gemini → Groq → OpenRouter → offline fallback                                |
 | ![Telegram](https://img.shields.io/badge/Telegram_Bot_API-26A5E4?style=flat&logo=telegram&logoColor=white)       | Notifications | Alerts to the owner for leads, bookings, proposal views and errors           |
 | ![PostHog](https://img.shields.io/badge/PostHog_Cloud-000000?style=flat&logo=posthog&logoColor=white)            | Analytics     | Lightweight usage events                                                     |
@@ -92,7 +92,7 @@ flowchart LR
 
     Public --> API
     Admin --> API
-    Public --> DB[("Supabase PostgreSQL<br/>RLS")]
+    Public --> DB[("Neon PostgreSQL<br/>RLS")]
     API --> DB
     API --> Telegram["Telegram Bot API"]
     Visitor -. "usage events" .-> PostHog["PostHog Cloud"]
@@ -119,9 +119,9 @@ See [docs/Architecture.md](docs/Architecture.md) for the full design, including 
 
 **Planned**
 
-- **Database access:** RLS on every table and storage bucket. Visitors can read published content only, and a single owner account has admin access.
-- **Authentication:** Supabase Auth with public sign-ups disabled and sessions verified on the server.
-- **Server-only secrets:** AI keys, the Telegram bot token and the Supabase service role key never reach the browser.
+- **Database access:** RLS on every table. Public pages use a database login that can only read published content. A separate admin login is used by server code after it checks the owner's session or validates a public form.
+- **Authentication:** Neon's managed login with public sign-ups disabled and sessions verified on the server.
+- **Server-only secrets:** AI keys, the Telegram bot token and database passwords never reach the browser.
 - **Input protection:** Zod validation, rate limits and bot checks on public forms, plus signature or secret checks on webhooks.
 - **AI privacy:** free AI providers may process submitted text under their own terms. The interface will warn visitors not to enter passwords, confidential documents or sensitive personal data, and personal data will be removed before prompts are logged.
 
@@ -146,7 +146,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. No API keys are needed yet; the integration variables in `.env.local` can stay empty until Wave 2.
+Open `http://localhost:3000`. No API keys are needed yet; the integration variables in `.env.local` can stay empty until you connect each service. To connect a database, follow [docs/DATABASE.md](docs/DATABASE.md).
 
 ---
 
@@ -190,8 +190,9 @@ vida-portfolio/
 │   ├── lib/                        🚧 Environment validation; services planned
 │   ├── store/                      🔜 Zustand interface state
 │   └── styles/                     🚧 Placeholder design tokens
-├── supabase/
+├── db/
 │   └── migrations/                 ✅ Database schema and access rules
+├── scripts/                        ✅ Database login setup
 ├── tests/                          ✅ Database access tests
 ├── .env.example                    ✅ Environment variable template
 ├── .gitignore                      ✅ Git ignore rules
@@ -200,6 +201,7 @@ vida-portfolio/
 ├── CLAUDE.md                       ✅ Project guidance for Claude Code
 ├── LICENSE                         ✅ MIT License
 ├── components.json                 ✅ shadcn/ui settings
+├── neon.ts                         ✅ Neon login settings and storage buckets
 ├── package.json                    ✅ Dependencies and scripts
 └── README.md                       ✅ This file
 ```

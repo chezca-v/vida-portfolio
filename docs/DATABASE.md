@@ -1,37 +1,57 @@
 # Database
 
-The schema lives in `supabase/migrations/`. Change it by adding a migration, not by editing tables' structure in the dashboard. Content (rows) can be edited in the dashboard.
+The project uses [Neon](https://neon.com) for PostgreSQL, the owner's login and file storage. The schema lives in `db/migrations/`. Change tables by adding a migration, not in the Neon Console. Rows can be edited in the console.
 
-## Set up the hosted project
+## Set up Neon
 
-1. Create a project at [supabase.com](https://supabase.com/dashboard).
-2. From the repository folder, link it and preview the migrations. The project ref is in the project's dashboard URL.
+Run commands from the repository folder, one line at a time.
 
-   ```powershell
-   npx supabase login
-   npx supabase link --project-ref YOUR_PROJECT_REF
-   npx supabase db push --dry-run
-   ```
-
-3. If the preview lists only the expected migrations, apply them:
+1. Create a project in the [Neon Console](https://console.neon.tech) in the **AWS Asia Pacific (Singapore)** region. The region cannot be changed later, and some regions do not support login or file storage.
+2. Create your local settings file if you do not have one:
 
    ```powershell
-   npx supabase db push
+   Copy-Item .env.example .env.local
    ```
 
-4. In the dashboard's Authentication settings, turn off new sign-ups. Then add your own user under Authentication > Users.
-5. Make that user the owner. Run this in the SQL Editor with your own email, and check that it reports one inserted row:
+3. Sign in, link this folder to the project and preview what `neon.ts` will create:
 
-   ```sql
-   insert into private.owner_account (user_id)
-   select id from auth.users where email = 'YOUR_EMAIL';
+   ```powershell
+   npx neon@latest login
+   npx neon@latest link
+   npx neon@latest config plan
    ```
 
-6. Copy the project URL, publishable key and secret key into `.env.local`. The secret key goes in `SUPABASE_SERVICE_ROLE_KEY`.
+4. If the preview shows login with sign-ups disabled and six buckets, apply it. Neon then adds its connection details to `.env.local`:
+
+   ```powershell
+   npx neon@latest deploy
+   ```
+
+5. Check that `DATABASE_URL` and `DATABASE_URL_UNPOOLED` are filled in. If either is empty, copy it from **Connect** in the Neon Console (the unpooled one has connection pooling turned off).
+6. Create the tables, then the two logins the app uses:
+
+   ```powershell
+   npm run db:migrate
+   npm run db:roles
+   ```
+
+The owner account (`OWNER_USER_ID`) and `NEON_AUTH_COOKIE_SECRET` are needed once the login page is built.
+
+## Who can access what
+
+| Login | Used for | Access |
+|---|---|---|
+| `DATABASE_VISITOR_URL` | Public pages | Reads published content only |
+| `DATABASE_ADMIN_URL` | Server code, after it checks the owner's login or validates a public form | Reads and writes every row |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Migrations on your computer | Everything, including the schema |
+
+Add only the first two to the hosted site. The browser never connects to the database.
+
+If a password leaks, run `npm run db:roles -- --rotate` and update the hosted site.
 
 ## Edit figures that change
 
-Figures such as a GWA or member count are rows in `portfolio_facts`. Until the admin console exists, edit them in the dashboard's Table Editor:
+Figures such as a GWA or member count are rows in `portfolio_facts`. Until the admin console exists, edit them on the **Tables** page in the Neon Console:
 
 | Column | Meaning |
 |---|---|
@@ -41,6 +61,12 @@ Figures such as a GWA or member count are rows in `portfolio_facts`. Until the a
 
 The database refuses to publish a figure that has no value or no date. `gwa` and `msc_intramuros_members` exist already, empty and unpublished. Add a row for any other changing figure, and set `experience_id` if it belongs to one organization.
 
+## Free plan limits
+
+- The database sleeps after 5 minutes without queries and wakes on the next one. It does not need a keep-awake job.
+- Each project gets 1 GB of database storage, 5 GB of file storage, 100 compute hours and 5 GB of data transfer a month. Cache public pages and compress images.
+- Point-in-time restore covers only 6 hours, so export a backup regularly.
+
 ## Test
 
-`npm test` applies every migration to an in-memory PostgreSQL database and checks the access rules. It needs no Docker or Supabase account.
+`npm test` applies every migration to an in-memory PostgreSQL database and checks the access rules. It needs no Docker or Neon account.

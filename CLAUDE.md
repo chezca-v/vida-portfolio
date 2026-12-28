@@ -9,10 +9,10 @@ Personal portfolio, stealth mobile/desktop CMS PWA, custom proposal engine (`/fo
 - **Framework:** Next.js (App Router, `src/` dir), TypeScript (strict), Tailwind CSS
 - **UI & Motion:** shadcn/ui, Framer Motion (wrapped in `<MotionConfig reducedMotion="user">`)
 - **State & Forms:** Zustand (UI-only state), React Hook Form, Zod (shared validation + env checks), TanStack Query (admin `/vida-console/*` only — keep public pages in Server Components)
-- **Backend (Wave 2):** Supabase (PostgreSQL, Auth with `getClaims()`, Storage, single-UID RLS)
+- **Backend (Wave 2):** Neon (PostgreSQL with RLS, Managed Better Auth, Object Storage). Server-only access: `app_visitor` for public pages, `app_admin` after an owner check. See `docs/DATABASE.md`
 - **Notifications (Wave 2):** Telegram Bot API with Forum Topics (NO Discord webhooks)
-- **Analytics (Wave 2):** PostHog Cloud (lightweight event mode) + Supabase daily aggregated `project_metrics` (NO raw event spam)
-- **AI (Wave 2):** `$0` provider fallback chain via compact cached Supabase JSON context (Gemini free tier → Groq → OpenRouter → deterministic offline fallback; no paid vector DB)
+- **Analytics (Wave 2):** PostHog Cloud (lightweight event mode) + daily aggregated `project_metrics` (NO raw event spam)
+- **AI (Wave 2):** `$0` provider fallback chain via compact cached JSON context from the database (Gemini free tier → Groq → OpenRouter → deterministic offline fallback; no paid vector DB)
 
 ## Non-Negotiable Architecture Rules
 
@@ -23,7 +23,7 @@ Personal portfolio, stealth mobile/desktop CMS PWA, custom proposal engine (`/fo
 
 ## Security & Conventions
 
-- Never prefix server secrets (`SUPABASE_SERVICE_ROLE_KEY`, AI keys, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `GITHUB_TOKEN`, `TURNSTILE_SECRET_KEY`, `CAL_WEBHOOK_SECRET`) with `NEXT_PUBLIC_`.
+- Never prefix server secrets (all `DATABASE_*` URLs, `NEON_AUTH_COOKIE_SECRET`, `AWS_SECRET_ACCESS_KEY`, AI keys, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `GITHUB_TOKEN`, `TURNSTILE_SECRET_KEY`, `CAL_WEBHOOK_SECRET`) with `NEXT_PUBLIC_`.
 - Never commit `.env` / `.env.local` files.
 - Validate all inputs, Server Actions, AI JSON outputs, and env vars with Zod.
 - Keep commits small and strictly formatted with **Conventional Commits 1.0.0** (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`).

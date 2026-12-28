@@ -1,24 +1,7 @@
--- Portfolio schema: 17 public tables plus one private table that names the owner.
+-- Portfolio schema: 17 tables. Visitors and the admin area use separate
+-- database roles, defined in the next migration.
 
-create schema if not exists private;
-
--- Holds the single admin account. Not exposed through the Data API.
-create table private.owner_account (
-  singleton boolean primary key default true check (singleton),
-  user_id uuid not null unique references auth.users (id) on delete cascade
-);
-
-create function private.is_owner()
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1 from private.owner_account where user_id = auth.uid()
-  );
-$$;
+create schema private;
 
 create function private.set_updated_at()
 returns trigger
@@ -55,7 +38,7 @@ create table public.site_config (
   booking_url text,
   exam_shield_enabled boolean not null default false,
   exam_shield_until date,
-  -- Private settings: not granted to anon.
+  -- Private settings: not granted to visitors.
   telegram_alerts_enabled boolean not null default false,
   ai_context_refreshed_at timestamptz,
   created_at timestamptz not null default now(),
