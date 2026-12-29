@@ -26,6 +26,12 @@ const envSchema = z.object({
   OPENROUTER_API_KEY: optionalSecret,
   TELEGRAM_BOT_TOKEN: optionalSecret,
   TELEGRAM_CHAT_ID: optionalSecret,
+  // Forum topic ids (message_thread_id). A missing id posts to General.
+  TELEGRAM_TOPIC_LEADS: z.coerce.number().int().positive().optional(),
+  TELEGRAM_TOPIC_BOOKINGS: z.coerce.number().int().positive().optional(),
+  TELEGRAM_TOPIC_PROPOSAL_VIEWS: z.coerce.number().int().positive().optional(),
+  TELEGRAM_TOPIC_ERRORS: z.coerce.number().int().positive().optional(),
+  TELEGRAM_TOPIC_INBOX: z.coerce.number().int().positive().optional(),
   TELEGRAM_WEBHOOK_SECRET: optionalSecret,
   GITHUB_TOKEN: optionalSecret,
   TURNSTILE_SECRET_KEY: optionalSecret,
